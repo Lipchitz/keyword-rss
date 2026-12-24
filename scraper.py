@@ -20,11 +20,14 @@ FEEDS = [
     ("Bloomberg Politics", "https://www.bloomberg.com/feeds/politics/news.rss"),
     ("Bloomberg Technology", "https://www.bloomberg.com/feeds/technology/news.rss"),
     ("Bloomberg Economics", "https://www.bloomberg.com/feeds/economics/news.rss"),
+    ("Bloomberg Businessweek", "https://www.bloomberg.com/feeds/businessweek/news.rss"),
+    ("Bloomberg Industries", "https://www.bloomberg.com/feeds/industries/news.rss"),
     ("FT World", "https://www.ft.com/world?format=rss"),
     ("FT Markets", "https://www.ft.com/markets?format=rss"),
     ("WSJ World", "https://feeds.a.dj.com/rss/RSSWorldNews.xml"),
     ("WSJ Markets", "https://feeds.a.dj.com/rss/RSSMarketsMain.xml"),
-    ("Straits Times", "https://www.straitstimes.com/news/singapore/rss.xml"),
+    ("Straits Times World", "https://www.straitstimes.com/news/world/rss.xml"),
+    ("Straits Times Asia", "https://www.straitstimes.com/news/asia/rss.xml"),
     ("Bangkok Post", "https://www.bangkokpost.com/rss/data/topstories.xml"),
     ("Guardian World", "https://www.theguardian.com/world/rss"),
     ("BBC World", "https://feeds.bbci.co.uk/news/world/rss.xml"),
@@ -156,7 +159,7 @@ def main():
     ET.SubElement(ch, "title").text = "Keyword News Headlines"
     ET.SubElement(ch, "link").text = "https://github.com/Lipchitz/keyword-rss"
     ET.SubElement(ch, "description").text = (
-        "Headlines matching keywords from 13 public feeds, updated hourly. "
+        "Headlines matching keywords from 16 public feeds, updated hourly. "
         "See keywords.txt in the repository.")
     ET.SubElement(ch, "lastBuildDate").text = format_datetime(now)
     for it in items:
