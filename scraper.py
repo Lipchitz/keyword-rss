@@ -89,7 +89,8 @@ def parse_feed(data, source):
         link = (it.findtext("link") or "").strip()
         desc = clean(it.findtext("description"))
         date = parse_date(it.findtext("pubDate") or "")
-        if title and link:
+        if title and link and not re.search(
+                r"/(videos?|audio|podcasts?)/", link, re.I):
             items.append({"title": title, "link": link, "desc": desc,
                           "date": date, "source": source})
     return items
@@ -105,11 +106,11 @@ def load_existing():
         return items
     for it in root.iter("item"):
         link = (it.findtext("link") or "").strip()
-        if not link:
+        if not link or re.search(r"/(videos?|audio|podcasts?)/", link, re.I):
             continue
         cats = [c.text for c in it.findall("category") if c.text]
         items[link] = {
-            "title": clean(it.findtext("title")),
+            "title": re.sub(r"^\[[^\]]+\]\s*", "", clean(it.findtext("title"))),
             "link": link,
             "desc": clean(it.findtext("description")),
             "date": parse_date(it.findtext("pubDate") or ""),
@@ -152,14 +153,16 @@ def main():
     now = datetime.now(YANGON)
     rss = ET.Element("rss", {"version": "2.0"})
     ch = ET.SubElement(rss, "channel")
-    ET.SubElement(ch, "title").text = "关键词新闻标题"
+    ET.SubElement(ch, "title").text = "Keyword News Headlines"
     ET.SubElement(ch, "link").text = "https://github.com/Lipchitz/keyword-rss"
     ET.SubElement(ch, "description").text = (
-        "13 个公开标题源中命中关键词的条目，每小时更新。关键词见仓库 keywords.txt")
+        "Headlines matching keywords from 13 public feeds, updated hourly. "
+        "See keywords.txt in the repository.")
     ET.SubElement(ch, "lastBuildDate").text = format_datetime(now)
     for it in items:
         node = ET.SubElement(ch, "item")
-        ET.SubElement(node, "title").text = it["title"]
+        prefix = f'[{it["source"]}] ' if it.get("source") else ""
+        ET.SubElement(node, "title").text = prefix + it["title"]
         ET.SubElement(node, "link").text = it["link"]
         ET.SubElement(node, "guid", {"isPermaLink": "false"}).text = it["link"]
         if it["desc"]:
