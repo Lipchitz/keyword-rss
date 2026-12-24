@@ -32,6 +32,7 @@ FEEDS = [
     ("Guardian World", "https://www.theguardian.com/world/rss"),
     ("BBC World", "https://feeds.bbci.co.uk/news/world/rss.xml"),
     ("NYT World", "https://rss.nytimes.com/services/xml/rss/nyt/World.xml"),
+    ("Al Jazeera", "https://aljazeera.com/xml/rss/all.xml"),
 ]
 OUT = "docs/rss.xml"
 CAP = 200
@@ -159,7 +160,7 @@ def main():
     ET.SubElement(ch, "title").text = "Keyword News Headlines"
     ET.SubElement(ch, "link").text = "https://github.com/Lipchitz/keyword-rss"
     ET.SubElement(ch, "description").text = (
-        "Headlines matching keywords from 16 public feeds, updated hourly. "
+        "Headlines matching keywords from 17 public feeds, updated hourly. "
         "See keywords.txt in the repository.")
     ET.SubElement(ch, "lastBuildDate").text = format_datetime(now)
     for it in items:
