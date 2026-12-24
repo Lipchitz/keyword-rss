@@ -171,7 +171,7 @@ def main():
         if it["desc"]:
             ET.SubElement(node, "description").text = it["desc"]
         if it["date"]:
-            ET.SubElement(node, "pubDate").text = format_datetime(it["date"])
+            ET.SubElement(node, "pubDate").text = format_datetime(it["date"].astimezone(YANGON))
         if it.get("source"):
             ET.SubElement(node, "category").text = it["source"]
         for kw in it.get("keywords", []):
