@@ -1,0 +1,67 @@
+name: Update Keyword RSS Feed
+
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fetch scraper, keywords and existing feed
+        run: |
+          curl -fsSL -o scraper.py https://raw.githubusercontent.com/Lipchitz/keyword-rss/main/scraper.py
+          curl -fsSL -o keywords.txt https://raw.githubusercontent.com/Lipchitz/keyword-rss/main/keywords.txt
+          mkdir -p docs
+          curl -fsSL -o docs/rss.xml https://raw.githubusercontent.com/Lipchitz/keyword-rss/main/docs/rss.xml || echo "no existing feed yet"
+
+      - name: Run scraper
+        run: python3 scraper.py
+
+      - name: Commit feed via GitHub API
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python3 - <<'PY'
+          import base64, json, os, urllib.request
+
+          repo = "Lipchitz/keyword-rss"
+          path = "docs/rss.xml"
+          token = os.environ["GH_TOKEN"]
+          headers = {"Authorization": f"Bearer {token}",
+                     "Accept": "application/vnd.github+json"}
+
+          def call(method, url, payload=None):
+              req = urllib.request.Request(
+                  url, method=method, headers=headers,
+                  data=json.dumps(payload).encode() if payload else None)
+              with urllib.request.urlopen(req) as r:
+                  return json.load(r)
+
+          try:
+              current = call("GET", f"https://api.github.com/repos/{repo}/contents/{path}?ref=main")
+              sha = current["sha"]
+              old = base64.b64decode(current["content"])
+          except Exception:
+              sha, old = None, b""
+
+          new = open(path, "rb").read()
+          # Ignore lastBuildDate-only changes to avoid empty hourly commits
+          import re
+          strip = lambda b: re.sub(rb"<lastBuildDate>.*?</lastBuildDate>", b"", b)
+          if strip(old) == strip(new):
+              print("no content change, skip commit")
+              raise SystemExit(0)
+
+          payload = {"message": "Update keyword RSS feed",
+                     "content": base64.b64encode(new).decode(),
+                     "branch": "main"}
+          if sha:
+              payload["sha"] = sha
+          call("PUT", f"https://api.github.com/repos/{repo}/contents/{path}", payload)
+          print("committed")
+          PY
