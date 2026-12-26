@@ -14,10 +14,11 @@ jobs:
     steps:
       - name: Fetch scraper, keywords and existing feed
         run: |
-          curl -fsSL -o scraper.py https://raw.githubusercontent.com/Lipchitz/keyword-rss/main/scraper.py
-          curl -fsSL -o keywords.txt https://raw.githubusercontent.com/Lipchitz/keyword-rss/main/keywords.txt
+          fetch() { for i in 1 2 3 4 5; do curl -fsSL -o "$1" "$2" && return 0; sleep 10; done; return 1; }
+          fetch scraper.py https://raw.githubusercontent.com/Lipchitz/keyword-rss/main/scraper.py
+          fetch keywords.txt https://raw.githubusercontent.com/Lipchitz/keyword-rss/main/keywords.txt
           mkdir -p docs
-          curl -fsSL -o docs/rss.xml https://raw.githubusercontent.com/Lipchitz/keyword-rss/main/docs/rss.xml || echo "no existing feed yet"
+          fetch docs/rss.xml https://raw.githubusercontent.com/Lipchitz/keyword-rss/main/docs/rss.xml || echo "no existing feed yet"
 
       - name: Run scraper
         run: python3 scraper.py
